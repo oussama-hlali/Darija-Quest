@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/mot.dart';
 import '../models/theme_darija.dart';
 import '../services/api_service.dart';
+import '../widgets/verre.dart';
 
 /// Question de quiz : un mot, quatre traductions possibles.
 class _Question {
@@ -17,7 +18,7 @@ class _Question {
   final String bonneReponse;
 }
 
-/// Quiz de traduction alimenté par l'API.
+/// Quiz de traduction alimenté par l'API, en cartes de verre.
 class QuizScreen extends StatefulWidget {
   const QuizScreen({super.key, this.theme});
 
@@ -110,13 +111,10 @@ class _QuizScreenState extends State<QuizScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          widget.theme == null ? 'Quiz' : 'Quiz · ${widget.theme!.nom}',
-        ),
-      ),
-      body: _contenu(),
+    return PageVerre(
+      titre: widget.theme == null ? 'Quiz' : 'Quiz · ${widget.theme!.nom}',
+      retour: true,
+      enfant: _contenu(),
     );
   }
 
@@ -166,19 +164,21 @@ class _QuizScreenState extends State<QuizScreen> {
                 style: theme.textTheme.titleSmall,
               ),
               const SizedBox(height: 16),
-              Card(
+              Verre(
                 child: Padding(
                   padding: const EdgeInsets.all(24),
                   child: Column(
                     children: [
                       Text(
                         question.mot.darija,
-                        style: theme.textTheme.headlineMedium,
+                        style: theme.textTheme.headlineMedium?.copyWith(
+                          color: c.onSurface,
+                        ),
                       ),
                       const SizedBox(height: 8),
                       Text(
                         question.mot.arabe,
-                        style: const TextStyle(fontSize: 20),
+                        style: TextStyle(fontSize: 20, color: c.onSurface),
                       ),
                     ],
                   ),
@@ -231,7 +231,10 @@ class _QuizScreenState extends State<QuizScreen> {
     }
 
     return ElevatedButton(
-      style: ElevatedButton.styleFrom(backgroundColor: fond),
+      style: ElevatedButton.styleFrom(
+        backgroundColor: fond,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      ),
       onPressed: () => _repondre(option),
       child: Text(option),
     );
