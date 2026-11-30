@@ -3,9 +3,11 @@ import 'package:flutter/material.dart';
 import '../models/mot.dart';
 import '../models/theme_darija.dart';
 import '../widgets/bouton_favori.dart';
+import '../widgets/verre.dart';
 import 'etude_screen.dart';
 import 'quiz_screen.dart';
 
+/// Détail d'un thème en surfaces de verre, avec l'arrivée du Hero.
 class ThemeDetailScreen extends StatelessWidget {
   const ThemeDetailScreen({super.key, required this.theme});
 
@@ -15,35 +17,45 @@ class ThemeDetailScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
 
-    return Scaffold(
-      appBar: AppBar(title: Text(theme.nom)),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
+    return PageVerre(
+      titre: theme.nom,
+      retour: true,
+      enfant: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 110),
         children: [
+          // Arrivée de l'animation Hero venue de la carte de l'accueil.
           Hero(
             tag: 'theme-${theme.nom}',
-            child: Row(
-              children: [
-                Icon(theme.icone, size: 32, color: c.primary),
-                const SizedBox(width: 12),
-                Text(
-                  '${theme.mots.length} mots',
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-              ],
+            child: Verre(
+              child: Row(
+                children: [
+                  Icon(theme.icone, size: 32, color: c.primary),
+                  const SizedBox(width: 12),
+                  Text(
+                    '${theme.mots.length} mots',
+                    style: Theme.of(context).textTheme.titleMedium
+                        ?.copyWith(color: c.onSurface),
+                  ),
+                ],
+              ),
             ),
           ),
           const SizedBox(height: 16),
           for (final Mot mot in theme.mots)
-            Card(
-              margin: const EdgeInsets.only(bottom: 8),
+            Verre(
               child: ListTile(
-                title: Text(mot.darija),
-                subtitle: Text('${mot.francais} · ${mot.niveau}'),
+                title: Text(mot.darija, style: TextStyle(color: c.onSurface)),
+                subtitle: Text(
+                  '${mot.francais} · ${mot.niveau}',
+                  style: TextStyle(color: c.onSurfaceVariant),
+                ),
                 trailing: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(mot.arabe, style: const TextStyle(fontSize: 18)),
+                    Text(
+                      mot.arabe,
+                      style: TextStyle(fontSize: 18, color: c.onSurface),
+                    ),
                     const SizedBox(width: 4),
                     BoutonFavori(id: mot.id),
                   ],
