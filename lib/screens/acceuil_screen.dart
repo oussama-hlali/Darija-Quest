@@ -6,9 +6,9 @@ import '../models/theme_darija.dart';
 import '../providers/favoris_provider.dart';
 import '../providers/theme_provider.dart';
 import '../services/api_service.dart';
+import '../widgets/verre.dart';
 import 'theme_detail_screen.dart';
 
-/// Accueil : recherche, filtres, mode sombre et thèmes depuis l'API.
 class AcceuilScreen extends StatefulWidget {
   const AcceuilScreen({super.key});
 
@@ -58,6 +58,14 @@ class _AcceuilScreenState extends State<AcceuilScreen> {
     });
   }
 
+  /// La pastille « Tous » remet uniquement le filtre de niveau à zéro.
+  void _toutAfficher() {
+    setState(() {
+      _niveau = null;
+      _motsFuturs = ApiService.getMots(recherche: _recherche.text.trim());
+    });
+  }
+
   /// Regroupe les mots reçus par thème.
   List<ThemeDarija> _grouper(List<Mot> mots) {
     final noms = <String>[];
@@ -81,53 +89,105 @@ class _AcceuilScreenState extends State<AcceuilScreen> {
     final favoris = context.watch<FavorisProvider>();
     final sombre = context.watch<ThemeProvider>().mode == ThemeMode.dark;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Darija Quest'),
-        actions: [
-          IconButton(
-            onPressed: () => context.read<ThemeProvider>().basculer(),
-            icon: Icon(sombre ? Icons.light_mode : Icons.dark_mode),
-            tooltip: sombre ? 'Mode clair' : 'Mode sombre',
-          ),
-          IconButton(
-            onPressed: _recharger,
-            icon: const Icon(Icons.refresh),
-            tooltip: 'Rafraîchir',
-          ),
-        ],
-      ),
-      body: Column(
+    return PageVerre(
+      enfant: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-            child: TextField(
-              controller: _recherche,
-              onSubmitted: (_) => _recharger(),
-              decoration: InputDecoration(
-                hintText: 'Rechercher un mot (ex. salam)',
-                prefixIcon: const Icon(Icons.search),
-                suffixIcon: IconButton(
-                  onPressed: _recharger,
-                  icon: const Icon(Icons.arrow_forward),
-                  tooltip: 'Rechercher',
-                ),
-                border: const OutlineInputBorder(),
+            padding: const EdgeInsets.fromLTRB(16, 44, 16, 4),
+            child: Verre(
+              child: Row(
+                children: [
+                  Icon(Icons.local_fire_department, color: c.primary),
+                  const SizedBox(width: 8),
+                  Text('Série : 3 jours', style: TextStyle(color: c.onSurface)),
+                ],
               ),
             ),
           ),
-          Wrap(
-            spacing: 8,
-            children: [
-              for (final niveau in _niveaux)
-                FilterChip(
-                  label: Text(niveau),
-                  selected: _niveau == niveau,
-                  onSelected: (_) => _changerNiveau(niveau),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Darija Quest',
+                        style: TextStyle(
+                          fontSize: 24,
+                          fontWeight: FontWeight.bold,
+                          color: c.onSurface,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'Apprends la darija tunisienne',
+                        style: TextStyle(color: c.onSurfaceVariant),
+                      ),
+                    ],
+                  ),
                 ),
-            ],
+                IconButton(
+                  onPressed: () => context.read<ThemeProvider>().basculer(),
+                  icon: Icon(
+                    sombre ? Icons.light_mode : Icons.dark_mode,
+                    color: c.primary,
+                  ),
+                  tooltip: sombre ? 'Mode clair' : 'Mode sombre',
+                ),
+                IconButton(
+                  onPressed: _recharger,
+                  icon: Icon(Icons.refresh, color: c.primary),
+                  tooltip: 'Rafraîchir',
+                ),
+              ],
+            ),
           ),
-          const SizedBox(height: 4),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+            child: Verre(
+              child: TextField(
+                controller: _recherche,
+                onSubmitted: (_) => _recharger(),
+                decoration: InputDecoration(
+                  hintText: 'Rechercher un mot (ex. salam)',
+                  prefixIcon: Icon(Icons.search, color: c.primary),
+                  suffixIcon: IconButton(
+                    onPressed: _recharger,
+                    icon: Icon(Icons.arrow_forward, color: c.primary),
+                    tooltip: 'Rechercher',
+                  ),
+                  filled: true,
+                  fillColor: c.onSurface.withValues(alpha: .06),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(20),
+                    borderSide: BorderSide.none,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Wrap(
+              spacing: 8,
+              children: [
+                FilterChip(
+                  label: const Text('Tous'),
+                  selected: _niveau == null,
+                  onSelected: (_) => _toutAfficher(),
+                ),
+                for (final niveau in _niveaux)
+                  FilterChip(
+                    label: Text(niveau),
+                    selected: _niveau == niveau,
+                    onSelected: (_) => _changerNiveau(niveau),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 8),
           Expanded(
             child: FutureBuilder<List<Mot>>(
               future: _motsFuturs,
@@ -167,7 +227,7 @@ class _AcceuilScreenState extends State<AcceuilScreen> {
 
                 final themes = _grouper(mots);
                 return ListView.builder(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 110),
                   itemCount: themes.length,
                   itemBuilder: (context, i) {
                     final t = themes[i];
@@ -176,15 +236,28 @@ class _AcceuilScreenState extends State<AcceuilScreen> {
                     );
                     return Hero(
                       tag: 'theme-${t.nom}',
-                      child: Card(
-                        margin: const EdgeInsets.only(bottom: 12),
+                      child: Verre(
+                        grand: true,
+                        rayon: 28,
                         child: ListTile(
-                          leading: Icon(t.icone, color: c.primary),
+                          leading: CircleAvatar(
+                            backgroundColor: c.surface.withValues(alpha: .66),
+                            child: Icon(t.icone, color: c.primary),
+                          ),
                           title: Text(
                             t.nom,
-                            style: Theme.of(context).textTheme.titleLarge,
+                            style: TextStyle(
+                              color: c.onSurface,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
-                          subtitle: Text('${t.mots.length} mots'),
+                          subtitle: Text(
+                            '${t.mots.length} mots',
+                            style: TextStyle(
+                              color: c.onSurfaceVariant,
+                              fontSize: 12,
+                            ),
+                          ),
                           trailing: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
@@ -202,7 +275,10 @@ class _AcceuilScreenState extends State<AcceuilScreen> {
                                     : Icons.favorite_border,
                                 color: c.primary,
                               ),
-                              const Icon(Icons.chevron_right),
+                              Icon(
+                                Icons.chevron_right,
+                                color: c.onSurfaceVariant,
+                              ),
                             ],
                           ),
                           onTap: () => Navigator.push(
