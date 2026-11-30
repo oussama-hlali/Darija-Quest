@@ -17,6 +17,9 @@ class BoutonFavori extends StatelessWidget {
     return IconButton(
       onPressed: () => favoris.basculer(id),
       tooltip: 'Favori',
+      style: IconButton.styleFrom(
+        backgroundColor: c.surface.withValues(alpha: .40),
+      ),
       icon: Icon(
         actif ? Icons.favorite : Icons.favorite_border,
         color: actif ? c.primary : c.onSurfaceVariant,
