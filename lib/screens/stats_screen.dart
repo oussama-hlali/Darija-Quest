@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../models/mot.dart';
 import '../services/api_service.dart';
+import '../widgets/verre.dart';
 
-/// Statistiques calculées à partir des mots renvoyés par l'API.
+/// Statistiques calculées à partir des mots renvoyés par l'API, en verre.
 class StatsScreen extends StatefulWidget {
   const StatsScreen({super.key});
 
@@ -25,19 +26,18 @@ class _StatsScreenState extends State<StatsScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final c = theme.colorScheme;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Statistiques'),
-        actions: [
-          IconButton(
-            onPressed: _recharger,
-            icon: const Icon(Icons.refresh),
-            tooltip: 'Rafraîchir',
-          ),
-        ],
-      ),
-      body: FutureBuilder<List<Mot>>(
+    return PageVerre(
+      titre: 'Statistiques',
+      actions: [
+        IconButton(
+          onPressed: _recharger,
+          icon: Icon(Icons.refresh, color: c.primary),
+          tooltip: 'Rafraîchir',
+        ),
+      ],
+      enfant: FutureBuilder<List<Mot>>(
         future: _motsFuturs,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
@@ -72,12 +72,12 @@ class _StatsScreenState extends State<StatsScreen> {
           }
 
           return ListView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 110),
             children: [
               Row(
                 children: [
                   Expanded(
-                    child: Card(
+                    child: Verre(
                       child: Padding(
                         padding: const EdgeInsets.all(20),
                         child: Column(
@@ -94,7 +94,7 @@ class _StatsScreenState extends State<StatsScreen> {
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: Card(
+                    child: Verre(
                       child: Padding(
                         padding: const EdgeInsets.all(20),
                         child: Column(
@@ -112,7 +112,9 @@ class _StatsScreenState extends State<StatsScreen> {
                 ],
               ),
               const SizedBox(height: 8),
-              Card(
+              Verre(
+                grand: true,
+                rayon: 28,
                 child: Padding(
                   padding: const EdgeInsets.all(20),
                   child: Column(
@@ -138,7 +140,9 @@ class _StatsScreenState extends State<StatsScreen> {
                 ),
               ),
               const SizedBox(height: 8),
-              Card(
+              Verre(
+                grand: true,
+                rayon: 28,
                 child: Padding(
                   padding: const EdgeInsets.all(20),
                   child: Column(
@@ -178,7 +182,7 @@ class _StatsScreenState extends State<StatsScreen> {
                                       Icon(
                                         Icons.category,
                                         size: 20,
-                                        color: theme.colorScheme.primary,
+                                        color: c.primary,
                                       ),
                                       const SizedBox(width: 8),
                                       Expanded(child: Text(s.nom)),
