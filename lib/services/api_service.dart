@@ -65,13 +65,14 @@ class ApiService {
         .toList();
   }
 
-  static Future<Object?> ajouterMot({
+  static Future<Mot> ajouterMot({
     required String darija,
     required String arabe,
     required String francais,
     required String niveau,
     required String exemple,
     required String exemplefr,
+    String theme = 'Salutations',
   }) async {
     final reponse = await http
         .post(
@@ -84,7 +85,7 @@ class ApiService {
             'niveau': niveau,
             'exemple': exemple,
             'exemplefr': exemplefr,
-            'theme': 'Salutations',
+            'theme': theme,
           }),
         )
         .timeout(_delai);
@@ -100,5 +101,65 @@ class ApiService {
       throw Exception(erreurs.join(' · '));
     }
     throw Exception('Enregistrement refusé (${reponse.statusCode})');
+  }
+
+  /// Met à jour un mot existant (PUT /api/mots/:id).
+  static Future<Mot> modifierMot({
+    required int id,
+    required String darija,
+    required String arabe,
+    required String francais,
+    required String niveau,
+    required String exemple,
+    required String exemplefr,
+    String theme = 'Salutations',
+  }) async {
+    final reponse = await http
+        .put(
+          Uri.parse('$baseUrl/api/mots/$id'),
+          headers: {'Content-Type': 'application/json; charset=utf-8'},
+          body: jsonEncode({
+            'darija': darija,
+            'arabe': arabe,
+            'francais': francais,
+            'niveau': niveau,
+            'exemple': exemple,
+            'exemplefr': exemplefr,
+            'theme': theme,
+          }),
+        )
+        .timeout(_delai);
+
+    final corps = jsonDecode(reponse.body) as Map<String, dynamic>;
+
+    if (reponse.statusCode == 200) {
+      return Mot.fromJson(corps);
+    }
+
+    final erreurs = corps['erreurs'];
+    if (erreurs is List && erreurs.isNotEmpty) {
+      throw Exception(erreurs.join(' · '));
+    }
+    throw Exception('Modification refusée (${reponse.statusCode})');
+  }
+
+  /// Supprime un mot (DELETE /api/mots/:id).
+  static Future<void> supprimerMot(int id) async {
+    final reponse = await http
+        .delete(Uri.parse('$baseUrl/api/mots/$id'))
+        .timeout(_delai);
+
+    if (reponse.statusCode == 200) return;
+
+    try {
+      final corps = jsonDecode(reponse.body) as Map<String, dynamic>;
+      final erreurs = corps['erreurs'];
+      if (erreurs is List && erreurs.isNotEmpty) {
+        throw Exception(erreurs.join(' · '));
+      }
+    } catch (_) {
+      // Corps non JSON : on garde le statut HTTP.
+    }
+    throw Exception('Suppression refusée (${reponse.statusCode})');
   }
 }
