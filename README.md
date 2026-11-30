@@ -104,3 +104,18 @@ APK : http://github.com/oussama-hlali/Darija-Quest/releases/tag/v1.0.0
 **Oussama** : https://chatgpt.com/share/6b099a5a-1784-83e9-93a9-be27fbe16e83
 
 **Rayen** :https://chatgpt.com/share/6b06e32a-cfcc-83e9-a902-11f266c47ed0
+
+
+## Style liquid glass (après le J3)
+
+Ce style reprend la maquette Figma : fond flouté, surfaces translucides, navigation en pastille et boutons arrondis. Il est appliqué **après** le J3, sur une branche recréée depuis `main`.
+
+- Fond et surfaces : `lib/widgets/verre.dart`
+- Thème clair / sombre transparent : `lib/main.dart`
+- Accueil et détail (Hero conservé) : `lib/screens/acceuil_screen.dart`, `lib/screens/theme_detail_screen.dart`
+- Navigation, étude, quiz, statistiques et formulaire : `lib/screens/`
+- Bouton cœur : `lib/widgets/bouton_favori.dart`
+
+Vérification : `flutter analyze` → aucune erreur ; `flutter test` → 6 tests réussis.
+
+**Oussama** : https://chatgpt.com/c/6af49442-e250-83ea-8a29-26ac1448fe59
