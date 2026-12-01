@@ -19,7 +19,8 @@ class ThemeDetailScreen extends StatefulWidget {
 }
 
 class _ThemeDetailScreenState extends State<ThemeDetailScreen> {
-  final List<Mot> _mots = List<Mot>.of(widget.theme.mots);
+  // `late` : initialisé paresseusement au premier accès, quand `widget` existe.
+  late final List<Mot> _mots = List<Mot>.of(widget.theme.mots);
 
   Future<void> _modifier(Mot mot) async {
     final misAJour = await Navigator.push<Mot>(
